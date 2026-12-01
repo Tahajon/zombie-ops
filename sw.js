@@ -1,12 +1,28 @@
-/* ZOMBIE OPS service worker — نسخه 2026.12.01-2208-085e819b */
-const VERSION = "2026.12.01-2208-085e819b";
+/* ZOMBIE OPS service worker — نسخه 2026.12.01-2210-085e819b */
+const VERSION = "2026.12.01-2210-085e819b";
 const CACHE = 'zombie-ops-' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest', './version.json', './icon-192.png', './icon-512.png'];
+
+// هر فایل با پارامتر نسخه گرفته می‌شود تا کش CDN (گیت‌هاب/نتلیفای) نسخه‌ی کهنه تحویل ندهد؛
+// ولی در کش با کلید تمیز ذخیره می‌شود تا ناوبری آفلاین کار کند.
+const CORE_KEYED = [
+  ['./', './?v=' + encodeURIComponent(VERSION)],
+  ['./index.html', './index.html?v=' + encodeURIComponent(VERSION)],
+  ['./manifest.webmanifest', './manifest.webmanifest?v=' + encodeURIComponent(VERSION)],
+  ['./version.json', './version.json?v=' + encodeURIComponent(VERSION)],
+  ['./icon-192.png', './icon-192.png?v=' + encodeURIComponent(VERSION)],
+  ['./icon-512.png', './icon-512.png?v=' + encodeURIComponent(VERSION)],
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await c.addAll(CORE).catch(() => {});
+    await Promise.all(CORE_KEYED.map(async ([key, url]) => {
+      try {
+        const res = await fetch(url, { cache: 'no-store', redirect: 'follow' });
+        if (res && res.ok) await c.put(key, res.clone());
+      } catch (err) {}
+    }));
     await self.skipWaiting();
   })());
 });
