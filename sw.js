@@ -1,5 +1,5 @@
-/* ZOMBIE OPS service worker — نسخه 2026.12.01-2203-085e819b */
-const VERSION = "2026.12.01-2203-085e819b";
+/* ZOMBIE OPS service worker — نسخه 2026.12.01-2207-085e819b */
+const VERSION = "2026.12.01-2207-085e819b";
 const CACHE = 'zombie-ops-' + VERSION;
 const CORE = ['./', './index.html', './manifest.webmanifest', './version.json', './icon-192.png', './icon-512.png'];
 
